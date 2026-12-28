@@ -1,0 +1,125 @@
+/* LCD screen (Figma node 1196:11533). Text #303928, pixels/icons #546942. */
+
+/* 1px #839a6f scanline every 4px (Figma: 1px lines with 3px gaps, starting at y = -1). */
+.lcd-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    #839a6f 3px 4px
+  );
+}
+
+/* "session 1" / "menu": Geist Regular 18px, letter-spacing 1.44px */
+.lcd-label {
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 1.44px;
+}
+
+/* Timer digits (clock "25:00" and goal summary "2×25"): Geist Light 80px, tabular figures so nothing shifts */
+.lcd-time {
+  font-weight: 300;
+  font-size: 80px;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* "saved" shown briefly in the top bar after leaving a changed menu */
+.lcd-saved {
+  animation: lcd-saved-in 150ms ease-out;
+}
+
+@keyframes lcd-saved-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd-saved {
+    animation: none;
+  }
+}
+
+/* The colon blinks once a second while the timer runs (restarted on START). */
+.lcd-colon-blink {
+  animation: lcd-colon-blink 1s steps(1, end) infinite;
+}
+
+@keyframes lcd-colon-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd-colon-blink {
+    animation: none;
+  }
+}
+
+/* Menu rows, values, tab name and footer: Geist Regular 18px, letter-spacing 1.44px */
+.lcd-menu-text {
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 1.44px;
+  white-space: nowrap;
+  /* Chromium drops ligatures when letter-spacing is set; Figma keeps them ("off"). */
+  font-feature-settings: "liga" 1;
+}
+
+/* Report: big focus time (Light 56), "focus time" caption (14), chart overflow (10) and day letters (14) */
+.lcd-report-big {
+  font-weight: 300;
+  font-size: 56px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.lcd-report-sub {
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 1.12px;
+}
+
+.lcd-report-overflow {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.8px;
+  padding-left: 0.8px; /* trailing letter-spacing: keep the text visually centred */
+}
+
+.lcd-report-day {
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 1.12px;
+  padding-left: 1.12px;
+}
+
+.lcd-coming-soon {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: 1.92px;
+}
+
+/* Switching between the timer view and the menu */
+.lcd-view {
+  animation: lcd-view-in 120ms ease-out;
+}
+
+@keyframes lcd-view-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd-view {
+    animation: none;
+  }
+}
+
+/* Pet sprites: never resampled smoothly (whole-number scale, see CatSprite). */
+.pet-pixelated {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}

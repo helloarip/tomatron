@@ -1,0 +1,10 @@
+test-artifacts/
+
+node_modules/
+dist/
+release/
+src/assets/sounds/**/*.ogg
+*.dmg
+.env*
+.DS_Store
+.claude/

@@ -1,0 +1,29 @@
+/* Frameless Electron main window: only the device is visible. */
+html.electron-device,
+html.electron-device body {
+  background: transparent;
+}
+
+/* The window is sized to this shell. No margin: the native window shadow
+   (hasShadow) is drawn by macOS outside the window and follows the device's
+   rounded outline. */
+.device-shell {
+  width: max-content;
+}
+
+/* Focus ring: keyboard navigation only (:focus-visible, set per button). A button
+   that is focused but not focus-visible - e.g. after a mouse click - never shows
+   a ring; the buttons have no shadow of their own to restore. */
+[data-device] button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-drag button,
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
