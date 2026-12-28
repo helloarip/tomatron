@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from "../lcd";
 import { getCatState } from "../petSprites";
 import { playClick, setClickVolumeSource } from "../../audio/uiSfx";
 import CatSprite from "./CatSprite";
+import DotPet from "./DotPet";
 import Ground from "./Ground";
 import SoundWave from "./SoundWave";
 import LcdMenu from "./LcdMenu";
@@ -26,12 +27,12 @@ import soundMuteIcon from "../../assets/figma/sound-mute.svg";
 // and Mute buttons, the Sound Wave speaker and the menu/stats pill.
 
 // Grey ring around the round buttons, and the dark rim inside it.
-const RING = "linear-gradient(105.72deg, rgb(163, 163, 163) 1.79%, rgb(158, 158, 158) 106.39%)";
-const PILL = "linear-gradient(120.79deg, rgb(163, 163, 163) 1.79%, rgb(158, 158, 158) 106.39%)";
+const RING = "var(--ring)";
+const PILL = "var(--pill)";
 const RIM = "linear-gradient(225deg, rgb(42, 39, 41) 0%, rgb(18, 17, 18) 100%)";
 const BEVEL_RED = "shadow-[inset_4px_-4px_4px_0px_rgba(0,0,0,0.12),inset_-4px_4px_4px_0px_rgba(255,255,255,0.3)]";
 const BEVEL_GREY = "shadow-[inset_4px_-4px_4px_0px_rgba(0,0,0,0.2),inset_-4px_4px_4px_0px_rgba(255,255,255,0.1)]";
-const FOCUS_RING = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#303928]";
+const FOCUS_RING = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]";
 const SAVED_MS = 1000;
 
 // A mouse click must not leave the button focused (focus-visible would show its
@@ -147,27 +148,30 @@ export default function Device({ timer, settings, onSettingsChange }: DeviceProp
     <div
       className={`relative w-[440px] h-[560px] rounded-[56px] overflow-clip font-['Geist',sans-serif] ${api ? 'app-drag' : 'shadow-[8px_8px_40px_0px_rgba(12,12,13,0.07),0px_4px_12px_0px_rgba(38,38,38,0.08)]'}`}
       data-device
+      data-theme={settings.theme}
       onPointerUp={releaseMouseFocus}
     >
-      <div aria-hidden className="absolute inset-0 rounded-[56px] bg-gradient-to-b from-[#c5c5c5] to-[#a8a8a8] pointer-events-none" />
+      <div aria-hidden className="absolute inset-0 rounded-[56px] bg-gradient-to-b from-[var(--body-top)] to-[var(--body-bottom)] pointer-events-none" />
+
+      {settings.theme !== 'green' && <ThemeFilters />}
 
       {/* Window buttons (Electron only) */}
       {api && (
         <div className="absolute left-[24px] top-[24px] w-[392px] h-[26px]">
           <div className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center gap-[10px]">
-            <WindowButton icon={xIcon} label="Close" title="Close (⌘W)" onClick={api.hideWindow} />
-            <WindowButton icon={minusIcon} label="Minimize" title="Minimize (⌘M)" onClick={api.minimizeWindow} />
+            <WindowButton icon={xIcon} label="Close" onClick={api.hideWindow} />
+            <WindowButton icon={minusIcon} label="Minimize" onClick={api.minimizeWindow} />
           </div>
         </div>
       )}
 
       {/* Screen bezel */}
-      <div className="absolute left-[12px] top-[60px] w-[416px] h-[332px] rounded-[48px] bg-[#141414] shadow-[0px_4px_4px_0px_rgba(255,255,255,0.6)] pointer-events-none">
+      <div className="absolute left-[12px] top-[60px] w-[416px] h-[332px] rounded-[48px] bg-[#141414] shadow-[0px_4px_4px_0px_var(--body-lip)] pointer-events-none">
         <div className="absolute inset-0 rounded-[inherit] shadow-[inset_4px_4px_4px_0px_rgba(0,0,0,0.5),inset_-4px_4px_4px_0px_rgba(255,255,255,0.12)]" />
       </div>
 
       {/* LCD */}
-      <div className="lcd absolute left-[22px] top-[70px] w-[396px] h-[312px] rounded-[40px] overflow-clip bg-[#8fa47d] text-[#303928]" data-lcd>
+      <div className="lcd absolute left-[22px] top-[70px] w-[396px] h-[312px] rounded-[40px] overflow-clip bg-[var(--lcd)] text-[var(--lcd-ink)]" data-lcd>
         {/* Content box inside the 1px border: Figma positions are measured from here */}
         <div className="absolute inset-[1px]">
           <div aria-hidden className="lcd-scanlines absolute inset-0 pointer-events-none" />
@@ -176,7 +180,7 @@ export default function Device({ timer, settings, onSettingsChange }: DeviceProp
           ) : screen === 'report' ? (
             <LcdReport key="report" sessionGoal={settings.sessionGoal} onClose={closeReport} />
           ) : (
-            <LcdTimerView key="timer" timer={timer} petType={settings.petType} reducedMotion={reducedMotion} showSaved={showSaved} />
+            <LcdTimerView key="timer" timer={timer} petType={settings.petType} petStyle={settings.petStyle} reducedMotion={reducedMotion} showSaved={showSaved} />
           )}
         </div>
         {/* 1px border: Figma's code says white, but its render is only ~4% lighter than the LCD. */}
@@ -186,8 +190,8 @@ export default function Device({ timer, settings, onSettingsChange }: DeviceProp
       {/* Play / Pause: 128 ring, 104 rim, 96 red face */}
       <RoundButton
         left={32} top={408} ring={12} rim={104} face={96}
-        faceClass="bg-[#d71a21] group-hover:bg-[#c01619]" bevel={BEVEL_RED}
-        label={timer.running ? 'Pause' : 'Play'} title={timer.running ? 'Pause' : 'Start'}
+        faceClass="bg-[#ff3213] group-hover:bg-[#e62a0e]" bevel={BEVEL_RED}
+        label={timer.running ? 'Pause' : 'Play'}
         onClick={timer.startPause}
       >
         <img src={timer.running ? pauseIcon : playIcon} alt="" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[56px]" draggable={false} />
@@ -196,17 +200,17 @@ export default function Device({ timer, settings, onSettingsChange }: DeviceProp
       {/* Reset: 88 ring, 72 rim, 66 face */}
       <RoundButton
         left={320} top={411} ring={8} rim={72} face={66}
-        faceClass="bg-[#454545] group-hover:bg-[#555555]" bevel={BEVEL_GREY}
-        label="Reset" title="Reset"
+        faceClass="bg-[var(--key)] group-hover:bg-[var(--key-hover)]" bevel={BEVEL_GREY}
+        label="Reset"
         onClick={timer.reset}
       >
-        <img src={restartIcon} alt="" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[28px]" draggable={false} />
+        <img src={restartIcon} alt="" data-key-icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[28px]" draggable={false} />
       </RoundButton>
 
       {/* Mute: 64 ring, 48 rim, 42 face; sound-low / sound-mute icons */}
       <RoundButton
         left={282} top={472} ring={8} rim={48} face={42}
-        faceClass="bg-[#454545] group-hover:bg-[#555555]" bevel={BEVEL_GREY}
+        faceClass="bg-[var(--key)] group-hover:bg-[var(--key-hover)]" bevel={BEVEL_GREY}
         label="Mute" title={settings.muted ? 'Unmute (M)' : 'Mute (M)'} pressed={settings.muted}
         onClick={toggleMute}
         data-muted={settings.muted || undefined}
@@ -216,11 +220,11 @@ export default function Device({ timer, settings, onSettingsChange }: DeviceProp
 
       {/* Speaker */}
       <div className="absolute left-[197px] top-[430px]">
-        <SoundWave audible={timer.audible} phase={timer.phase} reducedMotion={reducedMotion} />
+        <SoundWave audible={timer.audible} reducedMotion={reducedMotion} />
       </div>
 
       {/* Menu / stats pill */}
-      <div ref={pillRef} className="absolute left-[184px] top-[502px] p-[4px] flex items-center gap-[12px] rounded-full" style={{ backgroundImage: PILL }}>
+      <div ref={pillRef} className="absolute left-[184px] top-[502px] p-[4px] flex items-center gap-[12px] rounded-full" style={{ background: PILL }}>
         <PillButton pill="menu" icon={slidersIcon} activeIcon={slidersActiveIcon} active={screen === 'menu'} label="Menu" title="Menu (⌘,)" onClick={toggleMenu} />
         <PillButton pill="report" icon={chartBarIcon} activeIcon={chartBarActiveIcon} active={screen === 'report'} label="Report" title="Report" onClick={toggleReport} />
       </div>
@@ -231,16 +235,33 @@ export default function Device({ timer, settings, onSettingsChange }: DeviceProp
   );
 }
 
+// Recolour an image to one theme colour, keeping its transparency (themes.css).
+const TINTS = { 'tint-lcd': '--lcd-ink', 'tint-key': '--key-icon', 'tint-body': '--body-icon', 'tint-grill': '--grill' };
+function ThemeFilters() {
+  return (
+    <svg aria-hidden width="0" height="0" className="absolute">
+      {Object.entries(TINTS).map(([id, color]) => (
+        <filter key={id} id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feFlood style={{ floodColor: `var(${color})` }} />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      ))}
+    </svg>
+  );
+}
+
 // --- LCD: timer view ----------------------------------------------------------
 
 interface LcdTimerViewProps {
   timer: PomodoroTimer;
   petType: Settings['petType'];
+  petStyle: Settings['petStyle'];
   reducedMotion: boolean;
   showSaved: boolean;
 }
 
-function LcdTimerView({ timer, petType, reducedMotion, showSaved }: LcdTimerViewProps) {
+function LcdTimerView({ timer, petType, petStyle, reducedMotion, showSaved }: LcdTimerViewProps) {
+  const petState = getCatState(timer);
   return (
     <div className="lcd-view absolute inset-0" data-view="timer">
       <p className="lcd-label absolute left-[197px] top-[42px] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
@@ -251,8 +272,14 @@ function LcdTimerView({ timer, petType, reducedMotion, showSaved }: LcdTimerView
         <TimeText text={lcdTime(timer)} blink={timer.running} />
       </p>
 
-      <Ground />
-      <CatSprite petType={petType} state={getCatState(timer)} reducedMotion={reducedMotion} />
+      {petStyle === 'dots' ? (
+        <DotPet petType={petType} state={petState} reducedMotion={reducedMotion} />
+      ) : (
+        <>
+          <Ground moving={petState === 'walk' && !reducedMotion} />
+          <CatSprite petType={petType} state={petState} reducedMotion={reducedMotion} />
+        </>
+      )}
     </div>
   );
 }
@@ -274,17 +301,16 @@ function TimeText({ text, blink }: { text: string; blink: boolean }) {
 // --- Body buttons -----------------------------------------------------------------
 
 // 24px close / minimize circle in the top bar.
-function WindowButton({ icon, label, title, onClick }: { icon: string; label: string; title: string; onClick: () => void }) {
+function WindowButton({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={title}
       onClick={onClick}
       className={`relative block size-[24px] rounded-full overflow-clip cursor-pointer hover:brightness-95 active:scale-[0.9] transition-transform duration-100 ${FOCUS_RING}`}
-      style={{ backgroundImage: RING }}
+      style={{ background: RING }}
     >
-      <img src={icon} alt="" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[14px]" draggable={false} />
+      <img src={icon} alt="" data-body-icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[14px]" draggable={false} />
     </button>
   );
 }
@@ -298,7 +324,7 @@ interface RoundButtonProps {
   faceClass: string;
   bevel: string;
   label: string;
-  title: string;
+  title?: string; // tooltip: only where the icon is not obvious or there is a shortcut to teach
   pressed?: boolean;
   onClick: () => void;
   children: ReactNode;
@@ -309,7 +335,7 @@ interface RoundButtonProps {
 // Pressed: the rim and face sink slightly and the bevel deepens.
 function RoundButton({ left, top, ring, rim, face, faceClass, bevel, label, title, pressed, onClick, children, ...data }: RoundButtonProps) {
   return (
-    <div className="absolute rounded-full" style={{ left, top, padding: ring, backgroundImage: RING }}>
+    <div className="absolute rounded-full" style={{ left, top, padding: ring, background: RING }}>
       <button
         type="button"
         aria-label={label}
@@ -348,8 +374,8 @@ function PillButton({ pill, icon, activeIcon, active, label, title, onClick }: {
       data-active={active || undefined}
       data-pill={pill}
     >
-      <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[24px] rounded-full overflow-clip bg-[#454545] ${active ? '' : 'group-hover:bg-[#555555] transition-colors'}`}>
-        <img src={active ? activeIcon : icon} alt="" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[14px]" draggable={false} />
+      <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[24px] rounded-full overflow-clip bg-[var(--key)] ${active ? '' : 'group-hover:bg-[var(--key-hover)] transition-colors'}`}>
+        <img src={active ? activeIcon : icon} alt="" data-key-icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[14px]" draggable={false} />
         {!active && <span className={`absolute inset-0 rounded-[inherit] pointer-events-none ${BEVEL_GREY}`} />}
       </span>
     </button>
@@ -364,13 +390,13 @@ function SoundIcon({ muted }: { muted: boolean }) {
       {muted ? (
         <span className="absolute inset-[12.5%_7.82%_12.5%_8.33%]">
           <span className="absolute inset-[-4.56%_-3.37%_-4.56%_-2.39%]">
-            <img src={soundMuteIcon} alt="" className="block size-full max-w-none" draggable={false} />
+            <img src={soundMuteIcon} alt="" data-key-icon className="block size-full max-w-none" draggable={false} />
           </span>
         </span>
       ) : (
         <span className="absolute inset-[12.5%_16.67%_12.5%_8.33%]">
           <span className="absolute inset-[-4.56%_-2.67%]">
-            <img src={soundLowIcon} alt="" className="block size-full max-w-none" draggable={false} />
+            <img src={soundLowIcon} alt="" data-key-icon className="block size-full max-w-none" draggable={false} />
           </span>
         </span>
       )}

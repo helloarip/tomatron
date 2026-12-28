@@ -13,7 +13,11 @@ The LCD shows the selected pet centred on the ground (see
     src/assets/pets/<pet>/walk_1.png  Reduce Motion is on
     src/assets/pets/<pet>/sleep_1.png
 
-- `<pet>`: a name from `electron/pets.json` (currently only `cat`)
+    src/assets/pets/<pet>/dots.json   the same three poses for the `dots` style
+
+- `dots.json`: per state, frames of `{ "ms", "rows" }`; each digit is one dot (0 off, 4 full
+  ink, 1-3 lighter). One dot covers 2 × 2 sprite pixels; the bottom row is the feet.
+- `<pet>`: a name from `electron/pets.json` (currently `cat` and `dog`)
 - Animation timing lives in the GIFs.
 - Canvas sizes may differ per pose: each sprite is anchored by its bottom-centre,
   so put the feet on the bottom row of every canvas.
@@ -27,7 +31,7 @@ The LCD shows the selected pet centred on the ground (see
 
 ## Adding a pet
 
-1. Add the four sprite pairs above under `src/assets/pets/<pet>/`.
+1. Add the three sprite pairs and `dots.json` above under `src/assets/pets/<pet>/`.
 2. Add `"<pet>"` to `options` in `electron/pets.json` (the menu, which shows the pet's
    name, and the saved-settings check both read that file).
 

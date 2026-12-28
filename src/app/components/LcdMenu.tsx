@@ -4,15 +4,18 @@ import {
   GOAL_MAX,
   GOAL_MIN,
   PET_OPTIONS,
+  PET_STYLE_OPTIONS,
   SOUND_OPTIONS,
   Settings,
   SoundChannel,
+  THEME_OPTIONS,
   VOLUME_STEPS,
   WORK_OPTIONS,
   levelToVolume,
   volumeToLevel,
 } from "../settings";
 import { playClick } from "../../audio/uiSfx";
+import { usePrefersReducedMotion } from "../lcd";
 import LcdBackFooter from "./LcdBackFooter";
 import LcdTabRow, { CaretButton, RowMarker } from "./LcdTabRow";
 import caretLeftIcon from "../../assets/figma/caret-left.svg";
@@ -24,6 +27,8 @@ import caretRightIcon from "../../assets/figma/caret-right.svg";
 //   ↑ ↓      move the selection (the "‹ pomodoro ›" tab switcher is row 0)
 //   ← →      change the selected value, or switch tab on row 0
 //   B/Esc    back: close the menu
+// Six rows fit at the Figma spacing; the list scrolls (keys, wheel or trackpad) and
+// follows the selection.
 // Every change is saved and applied immediately; there is no separate confirm.
 
 // Held arrow keys repeat; clicks are spaced at least this far apart.
@@ -32,8 +37,14 @@ const NAV_GAP_MS = 60;
 type Tab = 'pomodoro' | 'work sessions';
 const TABS: Tab[] = ['pomodoro', 'work sessions'];
 
-type RowId = 'focus' | 'break' | 'goal' | 'pet' | 'volume' | 'sound';
-const ROWS: RowId[] = ['focus', 'break', 'goal', 'pet', 'volume', 'sound'];
+type RowId = 'focus' | 'break' | 'goal' | 'pet' | 'style' | 'theme' | 'volume' | 'sound';
+const ROWS: RowId[] = ['focus', 'break', 'goal', 'pet', 'style', 'theme', 'volume', 'sound'];
+
+// Rows are 24px with 10px between them.
+const ROW_PITCH = 34;
+const ROW_GAP = 10;
+const VISIBLE_ROWS = 6;
+const LIST_HEIGHT = VISIBLE_ROWS * ROW_PITCH - ROW_GAP;
 
 // With a single option there is nothing to switch to: no ‹ › carets, ←/→ do nothing.
 const hasChoices = (row: RowId) => (row === 'pet' ? PET_OPTIONS.length > 1 : true);
@@ -56,6 +67,10 @@ function changeRow(row: RowId, settings: Settings, delta: number): Partial<Setti
       return { sessionGoal: Math.min(GOAL_MAX, Math.max(GOAL_MIN, settings.sessionGoal + delta)) };
     case 'pet':
       return PET_OPTIONS.length > 1 ? { petType: step(PET_OPTIONS, settings.petType, delta, true) } : null;
+    case 'style':
+      return { petStyle: step(PET_STYLE_OPTIONS, settings.petStyle, delta, true) };
+    case 'theme':
+      return { theme: step(THEME_OPTIONS, settings.theme, delta, true) };
     case 'volume':
       return { volume: levelToVolume(volumeToLevel(settings.volume) + delta) };
     case 'sound':
@@ -71,9 +86,22 @@ interface LcdMenuProps {
 
 export default function LcdMenu({ settings, onSettingsChange, onClose }: LcdMenuProps) {
   const [tab, setTab] = useState<Tab>('pomodoro');
-  // 0 = tab switcher, 1..6 = ROWS (pomodoro tab only).
+  // 0 = tab switcher, 1..8 = ROWS (pomodoro tab only).
   const [selected, setSelected] = useState(1);
   const rowCount = tab === 'pomodoro' ? ROWS.length + 1 : 1;
+  const reducedMotion = usePrefersReducedMotion();
+  const listRef = useRef<HTMLDivElement>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+
+  // Keep the selected row in view, moving the list as little as possible.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const top = Math.max(0, selected - 1) * ROW_PITCH;
+    const lowest = top - (VISIBLE_ROWS - 1) * ROW_PITCH;
+    const target = Math.min(top, Math.max(lowest, list.scrollTop));
+    if (Math.abs(target - list.scrollTop) > 0.5) list.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [selected, tab, reducedMotion]);
 
   const switchTab = useCallback((delta: number) => {
     playClick({ minGapMs: NAV_GAP_MS });
@@ -141,6 +169,8 @@ export default function LcdMenu({ settings, onSettingsChange, onClose }: LcdMenu
       case 'break': return String(settings.breakMinutes);
       case 'goal': return String(settings.sessionGoal);
       case 'pet': return settings.petType;
+      case 'style': return settings.petStyle;
+      case 'theme': return settings.theme;
       case 'sound': return SOUND_LABEL[settings.sound];
       case 'volume': return '';
     }
@@ -155,7 +185,14 @@ export default function LcdMenu({ settings, onSettingsChange, onClose }: LcdMenu
       <LcdTabRow name={tab} onSwitch={switchTab} selected={selected === 0} onClick={() => selectRow(0)} marker={selected === 0 && <RowMarker left={-58} />} />
 
       {tab === 'pomodoro' ? (
-        <div className="absolute left-[24px] top-[71px] w-[347px] flex flex-col gap-[10px]" role="list">
+        <>
+        <div
+          ref={listRef}
+          className="lcd-scroll absolute left-[24px] top-[71px] w-[347px] flex flex-col gap-[10px]"
+          style={{ height: LIST_HEIGHT }}
+          role="list"
+          onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+        >
           {ROWS.map((row, i) => {
             const isSelected = selected === i + 1;
             const showCarets = isSelected && hasChoices(row);
@@ -163,7 +200,7 @@ export default function LcdMenu({ settings, onSettingsChange, onClose }: LcdMenu
               <div
                 key={row}
                 role="listitem"
-                className="relative h-[24px] w-full cursor-default"
+                className="relative h-[24px] w-full shrink-0 cursor-default"
                 data-row={row}
                 data-selected={isSelected || undefined}
                 onClick={() => selectRow(i + 1)}
@@ -184,11 +221,26 @@ export default function LcdMenu({ settings, onSettingsChange, onClose }: LcdMenu
             );
           })}
         </div>
+        <ScrollMark scrollTop={scrollTop} />
+        </>
       ) : (
         <p className="lcd-coming-soon absolute left-1/2 top-[calc(50%+0.5px)] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">coming soon...</p>
       )}
 
       <LcdBackFooter onBack={onClose} />
+    </div>
+  );
+}
+
+// Shows that the list continues: a thin track with a solid thumb, right of the values.
+function ScrollMark({ scrollTop }: { scrollTop: number }) {
+  const content = ROWS.length * ROW_PITCH - ROW_GAP;
+  const thumb = Math.round((LIST_HEIGHT / content) * LIST_HEIGHT);
+  const top = (scrollTop / (content - LIST_HEIGHT)) * (LIST_HEIGHT - thumb);
+  return (
+    <div aria-hidden className="absolute left-[380px] top-[71px] w-[2px] pointer-events-none" style={{ height: LIST_HEIGHT }} data-scroll-mark>
+      <div className="absolute inset-0 bg-[var(--lcd-ink)] opacity-20" />
+      <div className="absolute left-0 w-full bg-[var(--lcd-ink)]" style={{ height: thumb, top }} data-scroll-thumb />
     </div>
   );
 }
@@ -211,7 +263,7 @@ function VolumeBlocks({ volume, onChange }: { volume: number; onChange: (volume:
               event.stopPropagation();
               onChange(levelToVolume(blockLevel === 1 && level === 1 ? 0 : blockLevel));
             }}
-            className={`block w-[10px] h-[14px] border border-solid border-[#303928] cursor-pointer ${blockLevel <= level ? 'bg-[#303928]' : 'bg-transparent'}`}
+            className={`block w-[10px] h-[14px] border border-solid border-[var(--lcd-ink)] cursor-pointer ${blockLevel <= level ? 'bg-[var(--lcd-ink)]' : 'bg-transparent'}`}
           />
         );
       })}

@@ -165,13 +165,13 @@ function WeekTab({ data }: { data: Loaded }) {
           const { blocks, overflow } = chartBlocks(day.sessions);
           return (
             <div key={day.date} className="flex w-[20px] flex-col items-center gap-[4px]" data-day={i} data-today={day.isToday || undefined} data-sessions={day.sessions}>
-              <p className="lcd-report-overflow h-[10px] w-[20px] text-center text-[#546942]" data-overflow>{overflow}</p>
+              <p className="lcd-report-overflow h-[10px] w-[20px] text-center text-[var(--lcd-soft)]" data-overflow>{overflow}</p>
               <div className="flex h-[58px] w-[20px] flex-col-reverse justify-start gap-[2px]" data-stack>
                 {!day.isFuture && Array.from({ length: Math.min(blocks, MAX_BLOCKS) }, (_, b) => (
-                  <div key={b} className="h-[4px] w-[20px] shrink-0 bg-[#546942]" data-block />
+                  <div key={b} className="h-[4px] w-[20px] shrink-0 bg-[var(--lcd-soft)]" data-block />
                 ))}
               </div>
-              <div className={`lcd-report-day flex h-[16px] w-[20px] items-center justify-center ${day.isToday ? 'bg-[#546942] text-[#8fa47d]' : 'text-[#546942]'}`} data-letter>
+              <div className={`lcd-report-day flex h-[16px] w-[20px] items-center justify-center ${day.isToday ? 'bg-[var(--lcd-soft)] text-[var(--lcd)]' : 'text-[var(--lcd-soft)]'}`} data-letter>
                 {DAY_LETTERS[i]}
               </div>
             </div>

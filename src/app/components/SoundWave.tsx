@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Phase } from "../timer";
 import dotOff from "../../assets/figma/dot-off.svg";
 import dotOn from "../../assets/figma/dot-on.svg";
 
@@ -28,12 +27,11 @@ const STATIC_PATTERN = [0, 1, 3, 2, 0];
 
 interface SoundWaveProps {
   audible: boolean;
-  phase: Phase;
   reducedMotion: boolean;
   level?: number;
 }
 
-export default function SoundWave({ audible, phase, reducedMotion, level }: SoundWaveProps) {
+export default function SoundWave({ audible, reducedMotion, level }: SoundWaveProps) {
   // Keep animating through the fade-out so the wave fades rather than freezes.
   const [animating, setAnimating] = useState(audible);
   useEffect(() => {
@@ -45,7 +43,7 @@ export default function SoundWave({ audible, phase, reducedMotion, level }: Soun
     return () => clearTimeout(timeout);
   }, [audible]);
 
-  const animated = useWave(animating && !reducedMotion && level === undefined, phase);
+  const animated = useWave(animating && !reducedMotion && level === undefined);
   // Lit height (0-SIZE) per column, counted from the bottom row.
   const heights =
     level !== undefined ? Array(SIZE).fill(Math.round(Math.min(1, Math.max(0, level)) * SIZE))
@@ -80,6 +78,7 @@ function Dots({ lit, litOnly = false }: { lit: (row: number, column: number) => 
             className={`absolute block size-[6px] ${litOnly && !on ? 'opacity-0' : ''}`}
             style={{ left: column * PITCH, top: row * PITCH, width: DOT, height: DOT }}
             data-lit={on || undefined}
+            data-grill-dot={litOnly ? 'on' : 'off'}
             draggable={false}
           />
         );
@@ -88,27 +87,18 @@ function Dots({ lit, litOnly = false }: { lit: (row: number, column: number) => 
   );
 }
 
-// Lit height per column, advancing while `active`.
-//   focus: random equalizer bars
-//   break: a smooth wave rolling right-to-left
-function useWave(active: boolean, phase: Phase): number[] {
+// Lit height per column while `active`: random equalizer bars.
+const WAVE_MS = 110;
+function useWave(active: boolean): number[] {
   const [heights, setHeights] = useState<number[]>(() => Array(SIZE).fill(0));
 
   useEffect(() => {
     if (!active) return;
-    let step = 0;
-    const frame = () => {
-      step += 1;
-      if (phase === 'break') {
-        setHeights(Array.from({ length: SIZE }, (_, c) => Math.round((SIZE / 2) * (1 + Math.sin((c + step) * 0.9)))));
-      } else {
-        setHeights(Array.from({ length: SIZE }, () => Math.floor(Math.random() * (SIZE + 1))));
-      }
-    };
+    const frame = () => setHeights(Array.from({ length: SIZE }, () => Math.floor(Math.random() * (SIZE + 1))));
     frame();
-    const interval = window.setInterval(frame, phase === 'break' ? 140 : 110);
+    const interval = window.setInterval(frame, WAVE_MS);
     return () => clearInterval(interval);
-  }, [active, phase]);
+  }, [active]);
 
   return heights;
 }

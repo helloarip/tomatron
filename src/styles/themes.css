@@ -1,0 +1,110 @@
+/* Colour themes: every colour of the device that a theme can change. "green" is the
+   original look; the others colour the whole body and use a dark LCD (Figma "Theme",
+   node 31:296). The red Play button and the black bezel are the same in all of them.
+   Names: THEME_OPTIONS in src/app/settings.ts and electron/settingsStore.cjs. */
+[data-theme] {
+  --body-top: #c5c5c5;
+  --body-bottom: #a8a8a8;
+  --body-lip: rgba(255, 255, 255, 0.6); /* light edge under the bezel */
+  --ring: linear-gradient(105.72deg, rgb(163, 163, 163) 1.79%, rgb(158, 158, 158) 106.39%);
+  --pill: linear-gradient(120.79deg, rgb(163, 163, 163) 1.79%, rgb(158, 158, 158) 106.39%);
+  --key: #454545;
+  --key-hover: #555555;
+  --focus: #303928;
+  --lcd: #8fa47d;
+  --lcd-line: #839a6f;
+  --lcd-ink: #303928;
+  --lcd-soft: #546942; /* report chart */
+  --lcd-pet: #546942; /* paw prints of the "pixel" style; the pet itself is tinted below */
+  --lcd-dots: #3b4a30; /* pet in the "dots" style */
+}
+
+/* Tinted icons keep their shape and take these colours (see ThemeFilters in Device). */
+[data-theme="blue"] {
+  --body-top: #3f7fff;
+  --body-bottom: #1c5de6;
+  --key: #12275f;
+  --key-hover: #1b367d;
+  --key-icon: #c6d8ff;
+  --body-icon: #0b1d4f;
+  --grill: #0f3796;
+  --focus: #ffffff;
+  --lcd: #0b1d4f;
+  --lcd-line: #142556;
+  --lcd-ink: #dbe7ff;
+  --lcd-soft: #8fb0f5;
+}
+
+[data-theme="yellow"] {
+  --body-top: #ffe02b;
+  --body-bottom: #ecc900;
+  --key: #3a3208;
+  --key-hover: #514610;
+  --key-icon: #ffe98a;
+  --body-icon: #4a3f00;
+  --grill: #8a7700;
+  --focus: #2b2500;
+  --lcd: #2b2500;
+  --lcd-line: #332d09;
+  --lcd-ink: #fcd903;
+  --lcd-soft: #c0a50a;
+}
+
+[data-theme="orange"] {
+  --body-top: #ff9c38;
+  --body-bottom: #f27f0c;
+  --key: #472206;
+  --key-hover: #5f3010;
+  --key-icon: #ffcf9e;
+  --body-icon: #4d2300;
+  --grill: #9c4b00;
+  --focus: #331700;
+  --lcd: #331700;
+  --lcd-line: #3a1f09;
+  --lcd-ink: #ffab57;
+  --lcd-soft: #cf8038;
+}
+
+[data-theme="purple"] {
+  --body-top: #403c68;
+  --body-bottom: #29264a;
+  --key: #5a558a;
+  --key-hover: #6a65a0;
+  --key-icon: #eeecff;
+  --body-icon: #d9d5ff;
+  --grill: #7a74ab;
+  --focus: #ffffff;
+  --lcd: #16142b;
+  --lcd-line: #1e1c32;
+  --lcd-ink: #cbc4ff;
+  --lcd-soft: #9790d0;
+}
+
+[data-theme]:not([data-theme="green"]) {
+  --body-lip: rgba(255, 255, 255, 0.35);
+  --ring: rgba(0, 0, 0, 0.13);
+  --pill: rgba(0, 0, 0, 0.13);
+  --lcd-pet: var(--lcd-ink);
+  --lcd-dots: var(--lcd-ink);
+}
+[data-theme="purple"][data-theme] {
+  --body-lip: rgba(255, 255, 255, 0.16);
+  --ring: rgba(0, 0, 0, 0.24);
+  --pill: rgba(0, 0, 0, 0.24);
+}
+
+/* The icons, the pixel pets (GIFs) and the ground are drawn in the green theme's
+   colours; the other themes recolour them. */
+[data-theme]:not([data-theme="green"]) .lcd img,
+[data-theme]:not([data-theme="green"]) [data-ground] {
+  filter: url(#tint-lcd);
+}
+[data-theme]:not([data-theme="green"]) [data-key-icon] {
+  filter: url(#tint-key);
+}
+[data-theme]:not([data-theme="green"]) [data-body-icon] {
+  filter: url(#tint-body);
+}
+[data-theme]:not([data-theme="green"]) [data-grill-dot="off"] {
+  filter: url(#tint-grill);
+}

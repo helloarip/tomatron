@@ -9,6 +9,14 @@ import petList from "../../electron/pets.json";
 export type PetType = string;
 export const PET_OPTIONS: readonly PetType[] = petList.options;
 
+// How the pet is drawn: pixel art (GIFs) or a dot matrix (see DotPet).
+export type PetStyle = 'pixel' | 'dots';
+export const PET_STYLE_OPTIONS: readonly PetStyle[] = ['pixel', 'dots'];
+
+// Colour of the device and its LCD (src/styles/themes.css).
+export type Theme = 'green' | 'blue' | 'yellow' | 'orange' | 'purple';
+export const THEME_OPTIONS: readonly Theme[] = ['green', 'blue', 'yellow', 'orange', 'purple'];
+
 // Ambient sound channel: ch0 off, ch1 rain, ch2 lo-fi hip hop, ch3 synthwave
 // (files and playback: src/audio/ambient.ts).
 export type SoundChannel = 'off' | 'rain' | 'lofi' | 'synthwave';
@@ -20,6 +28,8 @@ export interface Settings {
   // 0-1 in 20% steps (0-5 volume blocks).
   volume: number;
   petType: PetType;
+  petStyle: PetStyle;
+  theme: Theme;
   sound: SoundChannel;
   // Sound keycap (and the M key).
   muted: boolean;
@@ -31,6 +41,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sessionGoal: 3,
   volume: 0.6,
   petType: 'cat',
+  petStyle: 'pixel',
+  theme: 'green',
   sound: 'lofi',
   muted: false,
 };
@@ -88,6 +100,8 @@ function normalize(settings: Settings): Settings {
     volume: levelToVolume(volumeToLevel(merged.volume)),
     // A pet that is no longer offered falls back to the default.
     petType: PET_OPTIONS.includes(merged.petType) ? merged.petType : DEFAULT_SETTINGS.petType,
+    petStyle: PET_STYLE_OPTIONS.includes(merged.petStyle) ? merged.petStyle : DEFAULT_SETTINGS.petStyle,
+    theme: THEME_OPTIONS.includes(merged.theme) ? merged.theme : DEFAULT_SETTINGS.theme,
   };
 }
 

@@ -5,7 +5,7 @@
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0 3px,
-    #839a6f 3px 4px
+    var(--lcd-line) 3px 4px
   );
 }
 
@@ -122,4 +122,15 @@
 .pet-pixelated {
   image-rendering: crisp-edges;
   image-rendering: pixelated;
+}
+
+/* The menu list: scrolls row by row, with its own mark instead of a scrollbar. */
+.lcd-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.lcd-scroll > * {
+  scroll-snap-align: start;
 }

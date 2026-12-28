@@ -3,8 +3,8 @@ import { PetType } from "../settings";
 import { SpriteState, loadSprite, spriteSize, spritesFor } from "../petSprites";
 
 // The pet, always in the same spot: horizontally centred on the LCD with its
-// feet on the ground (which never moves). Only the sprite changes with the
-// state; walking is shown by walk.gif playing in place.
+// feet on the ground. Only the sprite changes with the state; walking is walk.gif
+// playing in place while the ground scrolls past (see Ground).
 //
 // Sharpness: every sprite is shown at SPRITE_SCALE × its native size (one
 // whole-number scale for all of them), with image-rendering: pixelated, on

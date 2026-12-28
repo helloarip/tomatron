@@ -10,10 +10,14 @@ const DEFAULT_SETTINGS = {
   sessionGoal: 3,
   volume: 0.6,
   petType: 'cat',
+  petStyle: 'pixel',
+  theme: 'green',
   sound: 'lofi',
   muted: false,
 };
 
+const PET_STYLE_OPTIONS = ['pixel', 'dots'];
+const THEME_OPTIONS = ['green', 'blue', 'yellow', 'orange', 'purple'];
 const SOUND_OPTIONS = ['off', 'rain', 'lofi', 'synthwave'];
 // Channels renamed: chip -> lofi, brown -> synthwave. Any other invalid value -> rain.
 const RENAMED_SOUNDS = { chip: 'lofi', brown: 'synthwave' };
@@ -25,6 +29,8 @@ const VALIDATORS = {
   sessionGoal: (v) => Number.isInteger(v) && v >= 1 && v <= 20,
   volume: (v) => typeof v === 'number' && v >= 0 && v <= 1,
   petType: (v) => PET_OPTIONS.includes(v),
+  petStyle: (v) => PET_STYLE_OPTIONS.includes(v),
+  theme: (v) => THEME_OPTIONS.includes(v),
   sound: (v) => SOUND_OPTIONS.includes(v),
   muted: (v) => typeof v === 'boolean',
 };

@@ -27,6 +27,16 @@ export interface PetSprites {
   still: Record<SpriteState, string>;
 }
 
+// Dot-matrix version of a pet (src/assets/pets/<pet>/dots.json): per state, frames of
+// rows of digits, one digit per dot: 0 off .. 4 full ink.
+export interface DotFrame { ms: number; rows: string[] }
+export type DotSprites = Record<SpriteState, DotFrame[]>;
+const dotFiles = import.meta.glob('../assets/pets/*/dots.json', { eager: true, import: 'default' }) as Record<string, DotSprites>;
+
+export function dotsFor(pet: PetType): DotSprites {
+  return dotFiles[`../assets/pets/${pet}/dots.json`] ?? dotFiles[`../assets/pets/${PET_OPTIONS[0]}/dots.json`];
+}
+
 // GIFs must stay real files (not inlined data: URIs) so a ?play=N query can
 // restart them from frame 1 (see CatSprite).
 const gifFiles = import.meta.glob('../assets/pets/*/*.gif', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
